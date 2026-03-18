@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🍭 儿童识字小报生成器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #D4A5FF;
+      --secondary: #A8E6CF;
+      --accent: #FFF5BA;
+      --coral: #FFB5B5;
+      --sky: #87CEEB;
+      --white: #ffffff;
+      --text: #5D4E6D;
+      --shadow: rgba(147, 112, 176, 0.3);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'ZCOOL KuaiLe', 'Noto Sans SC', sans-serif;
+      background: linear-gradient(135deg, #FFF5BA 0%, #D4A5FF 50%, #A8E6CF 100%);
+      min-height: 100vh;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* 背景装饰 */
+    .bg-decoration {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-decoration::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(255,181,181,0.3) 0%, transparent 30%),
+        radial-gradient(circle at 80% 70%, rgba(168,230,207,0.3) 0%, transparent 30%),
+        radial-gradient(circle at 50% 50%, rgba(212,165,255,0.2) 0%, transparent 40%);
+      animation: float 20s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      50% { transform: translate(-2%, 2%) rotate(1deg); }
+    }
+
+    .bubble {
+      position: absolute;
+      background: rgba(255,255,255,0.6);
+      border-radius: 50%;
+      animation: bubble-float 15s ease-in-out infinite;
+    }
+
+    .bubble:nth-child(1) { width: 60px; height: 60px; top: 10%; left: 10%; animation-delay: 0s; }
+    .bubble:nth-child(2) { width: 40px; height: 40px; top: 60%; left: 85%; animation-delay: 2s; }
+    .bubble:nth-child(3) { width: 80px; height: 80px; top: 80%; left: 15%; animation-delay: 4s; }
+    .bubble:nth-child(4) { width: 50px; height: 50px; top: 30%; left: 90%; animation-delay: 6s; }
+
+    @keyframes bubble-float {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.6; }
+      50% { transform: translateY(-20px) scale(1.05); opacity: 0.8; }
+    }
+
+    /* 容器 */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* 头部 */
+    .header {
+      text-align: center;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      color: #fff;
+      text-shadow: 3px 3px 0 var(--primary), 5px 5px 10px var(--shadow);
+      letter-spacing: 2px;
+    }
+
+    /* 吉祥物区域 */
+    .mascot-area {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin-bottom: 30px;
+      gap: 20px;
+    }
+
+    .mascot {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .mascot-body {
+      width: 80px;
+      height: 70px;
+      background: linear-gradient(180deg, #fff 0%, #e8e8e8 100%);
+      border-radius: 50% 50% 45% 45%;
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .mascot-face {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60px;
+      height: 40px;
+    }
+
+    .mascot-eye {
+      position: absolute;
+      width: 12px;
+      height: 14px;
+      background: #333;
+      border-radius: 50%;
+      top: 0;
+      animation: blink 4s ease-in-out infinite;
+    }
+
+    .mascot-eye.left { left: 8px; }
+    .mascot-eye.right { right: 8px; }
+
+    @keyframes blink {
+      0%, 90%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+
+    .mascot-mouth {
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 10px;
+      border: 3px solid #ff9a9a;
+      border-top: none;
+      border-radius: 0 0 20px 20px;
+      background: #ff6b6b;
+    }
+
+    .mascot-blush {
+      position: absolute;
+      width: 15px;
+      height: 8px;
+      background: rgba(255, 182, 193, 0.6);
+      border-radius: 50%;
+      top: 20px;
+    }
+
+    .mascot-blush.left { left: 0; }
+    .mascot-blush.right { right: 0; }
+
+    .mascot-cloud {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90px;
+      height: 40px;
+      background: #fff;
+      border-radius: 30px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    .mascot-cloud::before,
+    .mascot-cloud::after {
+      content: '';
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+    }
+
+    .mascot-cloud::before {
+      width: 35px;
+      height: 35px;
+      top: -15px;
+      left: 15px;
+    }
+
+    .mascot-cloud::after {
+      width: 25px;
+      height: 25px;
+      top: -10px;
+      right: 15px;
+    }
+
+    .speech-bubble {
+      position: relative;
+      background: #fff;
+      padding: 15px 25px;
+      border-radius: 20px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+      max-width: 400px;
+      font-size: 1.1rem;
+      line-height: 1.5;
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      left: -15px;
+      bottom: 20px;
+      border: 10px solid transparent;
+      border-right-color: #fff;
+      border-left: 0;
+    }
+
+    /* 主布局 */
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 30px;
+    }
+
+    @media (max-width: 900px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 卡片样式 */
+    .card {
+      background: rgba(255,255,255,0.95);
+      border-radius: 25px;
+      padding: 25px;
+      box-shadow: 0 10px 40px var(--shadow);
+      border: 3px solid var(--primary);
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      color: var(--primary);
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* 场景选择 */
+    .scene-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+    }
+
+    .scene-btn {
+      padding: 15px 10px;
+      border: 3px solid var(--secondary);
+      border-radius: 20px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 2rem;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .scene-btn span {
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .scene-btn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px var(--shadow);
+      border-color: var(--primary);
+    }
+
+    .scene-btn.active {
+      background: linear-gradient(135deg, var(--secondary), var(--primary));
+      border-color: var(--primary);
+      transform: scale(1.05);
+      box-shadow: 0 8px 25px var(--shadow);
+    }
+
+    .scene-btn.active span {
+      color: #fff;
+      font-weight: bold;
+    }
+
+    /* 输入框 */
+    .input-group {
+      margin-bottom: 15px;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 15px 20px;
+      border: 3px solid var(--secondary);
+      border-radius: 20px;
+      font-size: 1.1rem;
+      font-family: inherit;
+      transition: all 0.3s ease;
+      background: #fff;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 20px rgba(212,165,255,0.3);
+    }
+
+    .input-group input::placeholder {
+      color: #aaa;
+    }
+
+    /* 词汇展示 */
+    .vocab-preview {
+      background: linear-gradient(135deg, var(--accent) 0%, #fff 100%);
+      border-radius: 15px;
+      padding: 15px;
+      margin-top: 15px;
+    }
+
+    .vocab-preview h4 {
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .vocab-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .vocab-tag {
+      background: #fff;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: var(--text);
+      border: 2px solid var(--coral);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    /* 按钮 */
+    .btn {
+      padding: 18px 40px;
+      font-size: 1.3rem;
+      font-family: inherit;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: linear-gradient(135deg, var(--coral) 0%, var(--primary) 100%);
+      color: #fff;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+      box-shadow: 0 8px 25px var(--shadow);
+      display: block;
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 35px var(--shadow);
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 4px 15px var(--shadow);
+    }
+
+    .btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* 右侧预览区 */
+    .preview-area {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .preview-card {
+      background: rgba(255,255,255,0.95);
+      border-radius: 25px;
+      padding: 25px;
+      box-shadow: 0 10px 40px var(--shadow);
+      border: 3px solid var(--sky);
+    }
+
+    .preview-header {
+      font-size: 1.2rem;
+      color: var(--sky);
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* 图片预览 */
+    .image-preview {
+      width: 100%;
+      min-height: 300px;
+      background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .image-preview img {
+      max-width: 100%;
+      max-height: 500px;
+      object-fit: contain;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .image-preview .placeholder {
+      text-align: center;
+      color: #999;
+    }
+
+    .image-preview .placeholder span {
+      font-size: 4rem;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    /* 提示词预览 */
+    .prompt-preview {
+      background: #f8f8f8;
+      border-radius: 15px;
+      padding: 15px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 2px dashed var(--secondary);
+    }
+
+    .prompt-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .prompt-toggle .arrow {
+      transition: transform 0.3s ease;
+    }
+
+    .prompt-toggle.open .arrow {
+      transform: rotate(180deg);
+    }
+
+    /* 进度条 */
+    .progress-area {
+      display: none;
+    }
+
+    .progress-area.active {
+      display: block;
+    }
+
+    .progress-text {
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .progress-bar {
+      height: 30px;
+      background: #eee;
+      border-radius: 15px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--secondary), var(--primary), var(--coral));
+      border-radius: 15px;
+      transition: width 0.5s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    /* 庆祝动画 */
+    .celebration {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+      display: none;
+    }
+
+    .celebration.active {
+      display: block;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      animation: fall 3s ease-out forwards;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* 下载按钮 */
+    .download-btn {
+      display: none;
+      margin-top: 15px;
+    }
+
+    .download-btn.active {
+      display: block;
+    }
+
+    /* 错误提示 */
+    .error-msg {
+      background: #ffe0e0;
+      border: 2px solid #ff6b6b;
+      border-radius: 15px;
+      padding: 15px;
+      margin-top: 15px;
+      color: #d63031;
+      display: none;
+    }
+
+    .error-msg.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-decoration">
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+  </div>
+
+  <div class="celebration" id="celebration"></div>
+
+  <div class="container">
+    <header class="header">
+      <h1>🍭 儿童识字小报生成器 🍭</h1>
+    </header>
+
+    <div class="mascot-area">
+      <div class="mascot">
+        <div class="mascot-cloud"></div>
+        <div class="mascot-body">
+          <div class="mascot-face">
+            <div class="mascot-eye left"></div>
+            <div class="mascot-eye right"></div>
+            <div class="mascot-blush left"></div>
+            <div class="mascot-blush right"></div>
+            <div class="mascot-mouth"></div>
+          </div>
+        </div>
+      </div>
+      <div class="speech-bubble" id="mascot-speech">
+        小朋友你好呀！我是小云朵~ 🎈 让我们一起来制作漂亮的识字小报吧！先选择一个你喜欢的场景哦~
+      </div>
+    </div>
+
+    <div class="main-content">
+      <!-- 左侧操作区 -->
+      <div class="control-area">
+        <div class="card">
+          <div class="card-title">
+            <span>🏪</span> 第一步：选择场景
+          </div>
+          <div class="scene-grid" id="scene-grid">
+            <button class="scene-btn" data-scene="超市">
+              <span>🛒</span>
+              <span>超市</span>
+            </button>
+            <button class="scene-btn" data-scene="医院">
+              <span>🏥</span>
+              <span>医院</span>
+            </button>
+            <button class="scene-btn" data-scene="公园">
+              <span>🌳</span>
+              <span>公园</span>
+            </button>
+            <button class="scene-btn" data-scene="学校">
+              <span>🏫</span>
+              <span>学校</span>
+            </button>
+            <button class="scene-btn" data-scene="厨房">
+              <span>🍳</span>
+              <span>厨房</span>
+            </button>
+            <button class="scene-btn" data-scene="交通">
+              <span>🚗</span>
+              <span>交通</span>
+            </button>
+            <button class="scene-btn" data-scene="家庭">
+              <span>🏠</span>
+              <span>家庭</span>
+            </button>
+            <button class="scene-btn" data-scene="餐厅">
+              <span>🍽️</span>
+              <span>餐厅</span>
+            </button>
+            <button class="scene-btn" data-scene="动物园">
+              <span>🦁</span>
+              <span>动物园</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>📝</span> 第二步：输入标题
+          </div>
+          <div class="input-group">
+            <label>给小报起个可爱的名字吧：</label>
+            <input type="text" id="title-input" placeholder="例如：《走进超市》《快乐医院行》" maxlength="20">
+          </div>
+          <div class="vocab-preview" id="vocab-preview" style="display: none;">
+            <h4>📚 联想的词汇：</h4>
+            <div class="vocab-tags" id="vocab-tags"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🔑</span> API Key
+          </div>
+          <div class="input-group">
+            <input type="password" id="api-key" placeholder="请输入你的 API Key">
+          </div>
+          <button class="btn" id="generate-btn" disabled>✨ 开始生成 ✨</button>
+          <div class="error-msg" id="error-msg"></div>
+        </div>
+      </div>
+
+      <!-- 右侧预览区 -->
+      <div class="preview-area">
+        <div class="preview-card">
+          <div class="preview-header">
+            <span>🖼️</span> 生成的小报
+          </div>
+          <div class="image-preview" id="image-preview">
+            <div class="placeholder">
+              <span>🎨</span>
+              <p>选择场景后，我会帮你生成漂亮的识字小报哦~</p>
+            </div>
+          </div>
+          <button class="btn download-btn" id="download-btn">💾 下载图片</button>
+        </div>
+
+        <div class="preview-card">
+          <div class="prompt-toggle" id="prompt-toggle">
+            <div class="preview-header" style="margin-bottom: 0;">
+              <span>📜</span> 生成的提示词
+            </div>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="prompt-preview" id="prompt-preview" style="display: none;">
+            提示词将在这里显示...
+          </div>
+        </div>
+
+        <div class="preview-card progress-area" id="progress-area">
+          <div class="preview-header">
+            <span>⏳</span> 生成进度
+          </div>
+          <div class="progress-text" id="progress-text">小云朵正在努力工作中...</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill" style="width: 0%;">0%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 词汇联想数据
+    const vocabulary = {
+      '超市': {
+        '核心角色': ['shōu yín yuán 收银员', 'gù kè 顾客', 'bǎo ān 保安'],
+        '物品': ['píng guǒ 苹果', 'niú nǎi 牛奶', 'miàn bāo 面包', 'jī dàn 鸡蛋', 'shuǐ guǒ 水果', 'bǐng gān 饼干', 'bāo zǐ 包子', 'jīn gōng 金拱门'],
+        '环境': ['huò jià 货架', 'shōu yín tái 收银台', 'gòu wù chē 购物车', 'chū kǒu 出口', 'biāo jià 标价', 'dōng lì 冻柜', 'tuī chē 推车']
+      },
+      '医院': {
+        '核心角色': ['yī shēng 医生', 'hù shì 护士', 'bìng rén 病人'],
+        '物品': ['tīng zhěn qì 听诊器', 'yào 药', 'bìng lì 病历', 'shuǐ yì 输液', 'xiě yā 血压', 'kǒu zhào 口罩', 'yáo chē 药车', 'chuáng 床'],
+        '环境': ['zhěn shì 诊室', 'hòu zhēn qū 等候区', 'guà hào tái 挂号台', 'jiù zhù chē 急救车', 'shǒu shù shì 手术室', 'fèng xiàn 缝线']
+      },
+      '公园': {
+        '核心角色': ['yé ye 爷爷', 'nǎi nai 奶奶', 'xiǎo péng yǒu 小朋友', 'guǎn lǐ yuán 管理员'],
+        '物品': ['qiū qiān 秋千', 'huá tī 滑梯', 'cháng lóng 长椅', 'pēn quán 喷泉', 'shā kēng 沙坑', 'fēng zheng 风筝', 'qì qiú 气球', 'pái qiú 排球'],
+        '环境': ['huā yuán 花园', 'cǎo píng 草坪', 'hú 湖', 'shù lín 树林', 'lù dào 绿道', 'xiǎo lù 小路']
+      },
+      '学校': {
+        '核心角色': ['lǎo shī 老师', 'xué sheng 学生', 'xiào zhǎng 校长'],
+        '物品': ['shū bāo 书包', 'bǐ 笔', 'kè běn 课本', 'hēi bǎn 黑板', 'zhuō zi 桌子', 'yǐ zi 椅子', 'fěn bǐ 粉笔', 'diàn nǎo 电脑'],
+        '环境': ['jiào shì 教室', 'cāo chǎng 操场', ' tú shū guǎn 图书馆', 'lóu tī 楼梯', 'cān tīng 餐厅', 'wèi shēng jiān 卫生间']
+      },
+      '厨房': {
+        '核心角色': ['mā ma 妈妈', 'bà ba 爸爸', 'chú shī 厨师'],
+        '物品': ['guō 锅', 'chǎn zi 铲子', 'wǎn 碗', 'pán zi 盘子', 'kuài zi 筷子', 'sháo zi 勺子', 'dāo 刀', 'zhēn bǎn 砧板', 'diàn饭煲'],
+        '环境': ['chú guì 橱柜', 'shuǐ chí 水池', 'lú zǐ 炉子', 'bīng xiāng 冰箱', 'chōu yān jī 抽油烟机', 'zhuō bù 桌布']
+      },
+      '交通': {
+        '核心角色': ['sī jī 司机', 'jǐng chá 警察', 'lǚ kè 旅客'],
+        '物品': ['qì chē 汽车', 'gōng jiāo chē 公交车', 'dì tiě 地铁', 'fēi jī 飞机', 'huǒ chē 火车', 'zì xíng chē 自行车', 'mó tuō chē 摩托车', 'lù biāo 路标'],
+        '环境': ['mǎ lù 马路', 'hóng lǒng dēng 红绿灯', 'chē zhàn 车站', 'jī chǎng 机场', 'pái dào 牌楼', 'tíng chē chǎng 停车场']
+      },
+      '家庭': {
+        '核心角色': ['bà ba 爸爸', 'mā ma 妈妈', 'yé ye 爷爷', 'nǎi nai 奶奶', 'wǒ 我'],
+        '物品': ['shā fā 沙发', 'diàn shì 电视', 'bīng xiāng 冰箱', 'kōng tiáo 空调', 'chuáng 床', 'yī guì 衣柜', 'dēng 灯', 'shū 桌'],
+        '环境': ['kè tīng 客厅', 'wò shì 卧室', 'chú fáng 厨房', 'wèi shēng jiān 卫生间', 'yáng tái 阳台', 'mén 门', 'chuāng 窗']
+      },
+      '餐厅': {
+        '核心角色': ['chú shī 厨师', 'fú wù yuán 服务员', 'gù kè 顾客'],
+        '物品': ['cài dān 菜单', 'wǎn 碗', 'pán zi 盘子', 'kuài zi 筷子', 'bēi zi 杯子', 'jiǔ 酒', 'kā fēi 咖啡', 'miàn tiáo 面条'],
+        '环境': ['cān zhuō 餐桌', 'yǐ zi 椅子', 'shōu yín tái 收银台', 'mén kǒu 门口', 'bāo jiān 包间', 'cān jīn 餐巾']
+      },
+      '动物园': {
+        '核心角色': ['guān lǐ yuán 管理员', 'yóu kè 游客', 'shòu yī 兽医'],
+        '物品': ['shí wù 食物', 'pái zhào 牌照', 'mén piào 门票', 'dì tú 地图', 'yǐn liào 饮料', 'xiǎo chī 小吃'],
+        '环境': ['lóng zi 笼子', 'hóu shān 猴山', 'shuǐ chí 水池', 'shù lín 树林', 'cǎo dì 草地', 'xīngxing 猩猩', 'hǔ 虎', 'shī zi 狮子']
+      }
+    };
+
+    // 状态管理
+    let selectedScene = '';
+    let generatedPrompt = '';
+    let taskId = '';
+    let pollInterval = null;
+
+    // DOM 元素
+    const sceneGrid = document.getElementById('scene-grid');
+    const titleInput = document.getElementById('title-input');
+    const apiKeyInput = document.getElementById('api-key');
+    const generateBtn = document.getElementById('generate-btn');
+    const imagePreview = document.getElementById('image-preview');
+    const promptPreview = document.getElementById('prompt-preview');
+    const progressArea = document.getElementById('progress-area');
+    const progressFill = document.getElementById('progress-fill');
+    const progressText = document.getElementById('progress-text');
+    const mascotSpeech = document.getElementById('mascot-speech');
+    const vocabPreview = document.getElementById('vocab-preview');
+    const vocabTags = document.getElementById('vocab-tags');
+    const errorMsg = document.getElementById('error-msg');
+    const downloadBtn = document.getElementById('download-btn');
+
+    // 场景选择
+    sceneGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.scene-btn');
+      if (!btn) return;
+
+      document.querySelectorAll('.scene-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedScene = btn.dataset.scene;
+
+      updateMascotSpeech(`太棒了！你选择了「${selectedScene}」场景~ 🎉`);
+
+      // 显示联想词汇
+      showVocabulary(selectedScene);
+
+      // 更新按钮状态
+      updateGenerateButton();
+    });
+
+    // 显示联想词汇
+    function showVocabulary(scene) {
+      const vocab = vocabulary[scene];
+      if (!vocab) return;
+
+      const allWords = [
+        ...vocab['核心角色'],
+        ...vocab['物品'],
+        ...vocab['环境']
+      ];
+
+      vocabTags.innerHTML = allWords.map(word =>
+        `<span class="vocab-tag">${word}</span>`
+      ).join('');
+
+      vocabPreview.style.display = 'block';
+    }
+
+    // 标题输入
+    titleInput.addEventListener('input', () => {
+      updateGenerateButton();
+    });
+
+    // API Key 输入
+    apiKeyInput.addEventListener('input', () => {
+      updateGenerateButton();
+    });
+
+    // 更新生成按钮状态
+    function updateGenerateButton() {
+      const hasScene = selectedScene !== '';
+      const hasTitle = titleInput.value.trim() !== '';
+      const hasApiKey = apiKeyInput.value.trim() !== '';
+
+      generateBtn.disabled = !(hasScene && hasTitle && hasApiKey);
+
+      if (!hasScene) {
+        updateMascotSpeech(`小朋友，要先选择一个场景哦~ 🏪`);
+      } else if (!hasTitle) {
+        updateMascotSpeech(`「${selectedScene}」好棒！再给小报起个名字吧~ ✏️`);
+      } else if (!hasApiKey) {
+        updateMascotSpeech(`名字真不错！最后输入 API Key 就可以开始生成啦~ 🔑`);
+      } else {
+        updateMascotSpeech(`一切就绪！点击「开始生成」按钮，小云朵开始工作啦~ 🌟`);
+      }
+    }
+
+    // 更新吉祥物对话
+    function updateMascotSpeech(text) {
+      mascotSpeech.style.opacity = 0;
+      setTimeout(() => {
+        mascotSpeech.textContent = text;
+        mascotSpeech.style.opacity = 1;
+      }, 200);
+    }
+
+    // 生成提示词
+    function generatePrompt(scene, title) {
+      const vocab = vocabulary[scene];
+      const coreRoles = vocab['核心角色'].join(', ');
+      const items = vocab['物品'].join(', ');
+      const environments = vocab['环境'].join(', ');
+
+      return `请生成一张儿童识字小报《${scene}》，竖版 A4，学习小报版式，适合 5–9 岁孩子 认字与看图识物。
+
+# 一、小报标题区（顶部）
+
+**顶部居中大标题**：《${title}》
+* **风格**：十字小报 / 儿童学习报感
+* **文本要求**：大字、醒目、卡通手写体、彩色描边
+* **装饰**：周围添加与 ${scene} 相关的贴纸风装饰，颜色鲜艳
+
+# 二、小报主体（中间主画面）
+
+画面中心是一幅 **卡通插画风的「${scene}」场景**：
+* **整体气氛**：明亮、温暖、积极
+* **构图**：物体边界清晰，方便对应文字，不要过于拥挤。
+
+**场景分区与核心内容**
+1.  **核心区域 A（主要对象）**：表现 ${scene} 的核心活动。
+2.  **核心区域 B（配套设施）**：展示相关的工具或物品。
+3.  **核心区域 C（环境背景）**：体现环境特征（如墙面、指示牌等）。
+
+**主题人物**
+* **角色**：1 位可爱卡通人物（职业/身份：与 ${scene} 匹配）。
+* **动作**：正在进行与场景相关的自然互动。
+
+# 三、必画物体与识字清单（Generated Content）
+
+**请务必在画面中清晰绘制以下物体，并为其预留贴标签的位置：**
+
+**1. 核心角色与设施：**
+${coreRoles}
+
+**2. 常见物品/工具：**
+${items}
+
+**3. 环境与装饰：**
+${environments}
+
+*(注意：画面中的物体数量不限于此，但以上列表必须作为重点描绘对象)*
+
+# 四、识字标注规则
+
+对上述清单中的物体，贴上中文识字标签：
+* **格式**：两行制（第一行拼音带声调，第二行简体汉字）。
+* **样式**：彩色小贴纸风格，白底黑字或深色字，清晰可读。
+* **排版**：标签靠近对应的物体，不遮挡主体。
+
+# 五、画风参数
+* **风格**：儿童绘本风 + 识字小报风
+* **色彩**：高饱和、明快、温暖 (High Saturation, Warm Tone)
+* **质量**：8k resolution, high detail, vector illustration style, clean lines.`;
+    }
+
+    // 生成按钮点击
+    generateBtn.addEventListener('click', async () => {
+      const apiKey = apiKeyInput.value.trim();
+      const title = titleInput.value.trim();
+
+      if (!apiKey) {
+        showError('请输入 API Key');
+        return;
+      }
+
+      // 隐藏之前的错误
+      errorMsg.classList.remove('active');
+      downloadBtn.classList.remove('active');
+
+      // 生成提示词
+      generatedPrompt = generatePrompt(selectedScene, title);
+
+      // 显示提示词预览
+      promptPreview.textContent = generatedPrompt;
+
+      updateMascotSpeech(`小云朵正在努力画画中... 🎨 请稍等一下哦~`);
+
+      // 开始生成
+      await createTask(apiKey);
+    });
+
+    // 创建任务
+    async function createTask(apiKey) {
+      try {
+        // 显示进度
+        progressArea.classList.add('active');
+        updateProgress(10, '正在创建任务...');
+
+        const response = await fetch('https://api.kie.ai/api/v1/jobs/createTask', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${apiKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model: 'nano-banana-pro',
+            input: {
+              prompt: generatedPrompt,
+              aspect_ratio: '2:3',
+              resolution: '2K',
+              output_format: 'jpg'
+            }
+          })
+        });
+
+        const data = await response.json();
+
+        if (data.code === 200) {
+          taskId = data.data.taskId;
+          updateProgress(30, '任务创建成功！小云朵开始画画啦~');
+
+          // 开始轮询
+          startPolling(apiKey);
+        } else {
+          throw new Error(data.msg || '创建任务失败');
+        }
+      } catch (error) {
+        showError(`创建任务失败：${error.message}`);
+        progressArea.classList.remove('active');
+        updateMascotSpeech(`哎呀，出了点问题... 😅`);
+      }
+    }
+
+    // 轮询任务状态
+    function startPolling(apiKey) {
+      let pollCount = 0;
+
+      pollInterval = setInterval(async () => {
+        try {
+          const response = await fetch(
+            `https://api.kie.ai/api/v1/jobs/recordInfo?taskId=${taskId}`,
+            {
+              headers: {
+                'Authorization': `Bearer ${apiKey}`
+              }
+            }
+          );
+
+          const data = await response.json();
+
+          if (data.code === 200) {
+            const state = data.data.state;
+
+            if (state === 'success') {
+              // 成功
+              clearInterval(pollInterval);
+              const result = JSON.parse(data.data.resultJson);
+              const imageUrl = result.resultUrls[0];
+
+              updateProgress(100, '太棒了！小报生成完成！🎉');
+              showImage(imageUrl);
+
+              updateMascotSpeech(`哇！好漂亮的识字小报！小朋友喜欢吗？~ 🌈`);
+
+              // 庆祝动画
+              showCelebration();
+
+            } else if (state === 'fail') {
+              // 失败
+              clearInterval(pollInterval);
+              throw new Error(data.data.failMsg || '生成失败');
+            } else {
+              // 等待中
+              pollCount++;
+              const progress = Math.min(30 + pollCount * 10, 90);
+              updateProgress(progress, '小云朵正在认真画画中...');
+            }
+          } else {
+            throw new Error(data.msg || '查询任务失败');
+          }
+        } catch (error) {
+          clearInterval(pollInterval);
+          showError(`生成失败：${error.message}`);
+          progressArea.classList.remove('active');
+          updateMascotSpeech(`哎呀，出了点问题... 😅`);
+        }
+      }, 3000);
+    }
+
+    // 更新进度
+    function updateProgress(percent, text) {
+      progressFill.style.width = `${percent}%`;
+      progressFill.textContent = `${percent}%`;
+      progressText.textContent = text;
+    }
+
+    // 显示图片
+    function showImage(url) {
+      imagePreview.innerHTML = `<img src="${url}" alt="生成的识字小报">`;
+      downloadBtn.classList.add('active');
+      downloadBtn.onclick = () => {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `识字小报_${selectedScene}.png`;
+        a.click();
+      };
+    }
+
+    // 显示错误
+    function showError(message) {
+      errorMsg.textContent = message;
+      errorMsg.classList.add('active');
+    }
+
+    // 提示词折叠
+    const promptToggle = document.getElementById('prompt-toggle');
+    promptToggle.addEventListener('click', () => {
+      promptToggle.classList.toggle('open');
+      promptPreview.style.display = promptToggle.classList.contains('open') ? 'block' : 'none';
+    });
+
+    // 庆祝动画
+    function showCelebration() {
+      const celebration = document.getElementById('celebration');
+      celebration.classList.add('active');
+
+      const colors = ['#D4A5FF', '#A8E6CF', '#FFF5BA', '#FFB5B5', '#87CEEB'];
+
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = `${Math.random() * 100}%`;
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.animationDelay = `${Math.random() * 2}s`;
+        confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+        celebration.appendChild(confetti);
+      }
+
+      setTimeout(() => {
+        celebration.classList.remove('active');
+        celebration.innerHTML = '';
+      }, 4000);
+    }
+  </script>
+</body>
+</html>
